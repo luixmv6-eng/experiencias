@@ -1,0 +1,67 @@
+
+
+@import url("https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap");
+@import "tailwindcss";
+
+:root {
+  --deut: #00C896;
+  --prot: #E8572A;
+  --trit: #3B82F6;
+  --accent: #00C896;
+  --bg-glass: rgba(255,255,255,0.04);
+  --border-glass: rgba(255,255,255,0.10);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #050A0F;
+  color: #E8EDF2;
+  overflow-x: hidden;
+}
+
+.font-display { font-family: 'Syne', sans-serif; }
+
+.glass {
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass);
+}
+
+.noise::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.5;
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.glow-deut { box-shadow: 0 0 40px rgba(0,200,150,0.15), 0 0 80px rgba(0,200,150,0.05); }
+.glow-prot { box-shadow: 0 0 40px rgba(232,87,42,0.15), 0 0 80px rgba(232,87,42,0.05); }
+.glow-trit { box-shadow: 0 0 40px rgba(59,130,246,0.15), 0 0 80px rgba(59,130,246,0.05); }
+
+.text-accent { color: var(--accent); }
+.border-accent { border-color: var(--accent); }
+.bg-accent { background-color: var(--accent); }
+
+.profile-deut { --accent: #00C896; }
+.profile-prot { --accent: #E8572A; }
+.profile-trit { --accent: #3B82F6; }
+
+canvas { display: block; }
+
+.sim-canvas { image-rendering: crisp-edges; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }

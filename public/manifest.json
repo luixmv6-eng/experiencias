@@ -1,0 +1,23 @@
+{
+  "name": "MedVision — Anatomía sin barreras de color",
+  "short_name": "MedVision",
+  "description": "Plataforma educativa para estudiantes de medicina con daltonismo. Simulación de deuteranopia, protanopia y tritanopia con ilustraciones anatómicas.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050A0F",
+  "theme_color": "#00C896",
+  "lang": "es",
+  "categories": ["education", "medical", "accessibility"],
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

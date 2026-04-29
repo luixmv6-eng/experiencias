@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+
+    <!-- PWA -->
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="theme-color" content="#00C896" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="MedVision" />
+
+    <!-- Viewport -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- SEO -->
+    <meta name="description" content="MedVision — Plataforma educativa para estudiantes de medicina con daltonismo. Simula deuteranopia, protanopia y tritanopia sobre ilustraciones anatómicas." />
+    <meta name="keywords" content="daltonismo, medicina, anatomía, deuteranopia, protanopia, tritanopia, educación médica, accesibilidad" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="MedVision — Anatomía sin barreras de color" />
+    <meta property="og:description" content="Plataforma educativa para estudiantes de medicina con daltonismo." />
+    <meta property="og:type" content="website" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+    <title>MedVision — Anatomía sin barreras de color</title>
+
+    <!-- Skip-navigation (WCAG 2.4.1) -->
+    <style>
+      .skip-link {
+        position: absolute;
+        top: -999px; left: -999px;
+        width: 1px; height: 1px;
+        overflow: hidden;
+        background: #00C896;
+        color: #000;
+        font-weight: 700;
+        padding: 8px 16px;
+        border-radius: 0 0 6px 0;
+        z-index: 9999;
+        text-decoration: none;
+        font-family: sans-serif;
+        font-size: 14px;
+      }
+      .skip-link:focus {
+        top: 0; left: 0;
+        width: auto; height: auto;
+        overflow: visible;
+        outline: 3px solid #000;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#root">Saltar al contenido principal</a>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+
+    <!-- Service Worker registration (enables offline PWA) -->
+    <script>
+      if ('serviceWorker' in navigator && !location.hostname.includes('localhost') && !location.hostname.includes('127.0.0.1')) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {})
+        })
+      }
+    </script>
+  </body>
+</html>
