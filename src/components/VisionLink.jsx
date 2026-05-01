@@ -63,8 +63,10 @@ export default function VisionLink() {
         video: { facingMode: { ideal: 'environment' } }
       })
       videoRef.current.srcObject = stream
+      await videoRef.current.play()
       setActive(true)
     } catch (err) {
+      console.error('Camera error:', err)
       alert(
         err.name === 'NotAllowedError'
           ? 'Permiso de cámara denegado. Actívalo en configuración del navegador.'
@@ -140,17 +142,18 @@ export default function VisionLink() {
               : '1px solid rgba(255,255,255,0.08)',
           }}
         >
-          {/* Video always mounted so ref is never null */}
+          {/* Video always mounted so ref is never null. We use opacity-0 instead of display:none
+              to ensure the browser keeps updating the video frames for the canvas. */}
           <video
             ref={videoRef}
             autoPlay
             playsInline
             muted
-            className={`absolute inset-0 w-full h-full object-cover ${active ? 'hidden' : 'hidden'}`}
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${active ? 'opacity-0 pointer-events-none' : 'opacity-0'}`}
           />
           <canvas
             ref={canvasRef}
-            className={`absolute inset-0 w-full h-full object-cover ${active ? 'block' : 'hidden'}`}
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${active ? 'opacity-100' : 'opacity-0'}`}
           />
 
           {/* Idle state */}

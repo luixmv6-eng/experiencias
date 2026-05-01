@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Eye, Grid, Camera, Info, Layers, Zap } from 'lucide-react'
+import { Eye, Grid, Camera, Info, Layers, Zap, Menu, X } from 'lucide-react'
 import { useProfile } from '../hooks/useProfile'
 
 const LINKS = [
@@ -13,27 +14,33 @@ const LINKS = [
 
 export default function Nav({ current, onChange }) {
   const { profileData } = useProfile()
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  const navigate = (id) => {
+    onChange(id)
+    setMobileOpen(false)
+  }
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-white/10">
-      <div className="max-w-6xl mx-auto px-6 h-14 flex items-center gap-6">
+      <div className="max-w-6xl mx-auto px-4 h-14 flex items-center gap-3">
         {/* Logo */}
         <button
-          onClick={() => onChange('home')}
-          className="font-display font-700 text-lg tracking-tight flex items-center gap-2 shrink-0"
+          onClick={() => navigate('home')}
+          className="font-display font-700 text-lg tracking-tight flex items-center gap-1.5 shrink-0"
         >
           <span className="text-white">Med</span>
           <span className="text-accent">Vision</span>
         </button>
 
-        {/* Links */}
-        <div className="flex items-center gap-1 flex-1">
+        {/* Desktop Links */}
+        <div className="hidden md:flex items-center gap-1 flex-1">
           {LINKS.map(({ id, label, icon: Icon }) => {
             const active = current === id
             return (
               <button
                 key={id}
-                onClick={() => onChange(id)}
+                onClick={() => navigate(id)}
                 className={`
                   relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition-all duration-200
                   ${active
@@ -63,14 +70,14 @@ export default function Nav({ current, onChange }) {
           })}
         </div>
 
-        {/* Profile badge */}
+        {/* Desktop profile badge */}
         <AnimatePresence>
           {profileData && (
             <motion.div
               initial={{ opacity: 0, scale: 0.85, x: 10 }}
               animate={{ opacity: 1, scale: 1, x: 0 }}
               exit={{ opacity: 0, scale: 0.85, x: 10 }}
-              className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium"
+              className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium"
               style={{
                 background: `rgba(${profileData.accentRgb},0.15)`,
                 color: profileData.accent,
@@ -85,7 +92,85 @@ export default function Nav({ current, onChange }) {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Mobile: badge + hamburger */}
+        <div className="flex items-center gap-2 ml-auto md:hidden">
+          {profileData && (
+            <div
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium"
+              style={{
+                background: `rgba(${profileData.accentRgb},0.15)`,
+                color: profileData.accent,
+                border: `1px solid rgba(${profileData.accentRgb},0.3)`,
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: profileData.accent }} />
+              {profileData.short}
+            </div>
+          )}
+          <button
+            onClick={() => setMobileOpen(o => !o)}
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-white/60 hover:text-white transition-all"
+            style={{ background: mobileOpen ? 'rgba(255,255,255,0.08)' : 'transparent' }}
+            aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
       </div>
+
+      {/* Mobile drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: 'easeInOut' }}
+            className="md:hidden overflow-hidden"
+            style={{
+              borderTop: '1px solid rgba(255,255,255,0.07)',
+              background: 'rgba(5,10,15,0.98)',
+              backdropFilter: 'blur(20px)',
+            }}
+          >
+            <div className="px-4 py-3 flex flex-col gap-1">
+              {LINKS.map(({ id, label, icon: Icon }) => {
+                const active = current === id
+                return (
+                  <button
+                    key={id}
+                    onClick={() => navigate(id)}
+                    className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm transition-all duration-150 text-left w-full"
+                    style={{
+                      background: active ? 'rgba(255,255,255,0.07)' : 'transparent',
+                      color: active ? '#fff' : 'rgba(255,255,255,0.45)',
+                      borderLeft: active
+                        ? `2px solid ${profileData?.accent ?? '#00C896'}`
+                        : '2px solid transparent',
+                    }}
+                  >
+                    <Icon size={16} strokeWidth={1.8} />
+                    <span>{label}</span>
+                    {active && (
+                      <span
+                        className="ml-auto text-[10px] px-2 py-0.5 rounded-full font-medium"
+                        style={{
+                          background: `rgba(${profileData?.accentRgb ?? '0,200,150'},0.15)`,
+                          color: profileData?.accent ?? '#00C896',
+                        }}
+                      >
+                        activo
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   )
 }
