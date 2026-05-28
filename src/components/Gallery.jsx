@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect, useId } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, Columns, Eye, BookOpen, ChevronDown, ChevronUp, Layers } from 'lucide-react'
+import { X, Columns, Eye, BookOpen, ChevronDown, ChevronUp, Layers, ArrowRight, Box } from 'lucide-react'
 import { useProfile } from '../hooks/useProfile'
 import { ANATOMY_ITEMS } from '../utils/anatomyDrawer'
 import AnatomyCanvas from './AnatomyCanvas'
+import AnatomyViewer3D from './AnatomyViewer3D'
 
-const FILTERS = ['Todas', 'arterias', 'venas', 'nervios']
+const FILTERS = ['Todas', 'arterias', 'venas', 'nervios', 'tendones']
 
 // ─── Educational content: type × profile ──────────────────────────────────────
 
@@ -63,6 +64,34 @@ const EDUCATION = {
         'La topografía anatómica predecible es guía fundamental',
         'Solicita atlas en escala de grises o con contraste de luminosidad aumentado',
         'La iluminación con luz de alta temperatura de color (>5500 K) puede ayudar',
+      ],
+    },
+  },
+  tendones: {
+    deuteranopia: {
+      challenge: 'Los tendones presentan coloración crema-ámbar (colágeno tipo I) similar al tejido conectivo laxo y aponeurosis. El contraste entre el peritenón y la grasa peritendinosa puede reducirse bajo deuteranopia, dificultando la delimitación de los bordes del tendón.',
+      strategies: [
+        'La textura longitudinal fascicular es el marcador primario — los tendones muestran estrías paralelas finas visibles a simple vista',
+        'La superficie brillante y barnizada del peritenón difiere del tejido graso opaco bajo iluminación directa',
+        'En tensión, el tendón forma un cordón liso y uniforme; la fascia y el tejido conectivo laxo se arrugan o disgregancreen',
+        'La localización anatómica predecible entre músculo e inserción ósea orienta la identificación',
+      ],
+    },
+    protanopia: {
+      challenge: 'Impacto similar a deuteranopia. La coloración crema/ámbar puede verse ligeramente oscurecida. El mayor reto sigue siendo la distinción del tendón frente a tejidos peritendinosos de tono similar.',
+      strategies: [
+        'La consistencia firme y el retroceso elástico al liberar la tensión distingue claramente tendón de fascia laxa o grasa',
+        'Los haces de colágeno se orientan uniaxialmente en los tendones; la fascia tiene organización multidireccional',
+        'En cirugía con microscopio, la birrefringencia del colágeno tipo I bajo luz polarizada destaca el tendón',
+        'La ecogenicidad característica en ecografía es independiente del color y muy útil en el diagnóstico',
+      ],
+    },
+    tritanopia: {
+      challenge: 'Impacto mínimo. Los tendones tienen coloración crema-ámbar sin componente azul relevante. La tritanopia no altera significativamente su apariencia en atlas anatómicos ni en campo quirúrgico.',
+      strategies: [
+        'Los tendones son estructuras visualmente bien preservadas bajo tritanopia — menor necesidad de estrategias compensatorias',
+        'Presta atención a las bursas y vainas sinoviales adyacentes (estructuras con componente azul) cuyo color aparecerá alterado como amarillo-verdoso',
+        'La identificación del límite tendón-hueso sigue siendo fiable por el contraste crema/blanco-grisáceo del periostio',
       ],
     },
   },
@@ -338,7 +367,7 @@ function EduPanel({ item, profile, profileData, expanded, onToggle }) {
 
 // ─── Gallery card ─────────────────────────────────────────────────────────────
 
-function GalleryCard({ item, profile, profileData, onCompare, index, textureMode }) {
+function GalleryCard({ item, profile, profileData, onCompare, onView3D, index, textureMode }) {
   const [eduOpen, setEduOpen] = useState(false)
   const showEdu = profile && profileData
 
@@ -351,13 +380,16 @@ function GalleryCard({ item, profile, profileData, onCompare, index, textureMode
 
   const typeColor = item.type === 'arterias' ? '#FF6677'
     : item.type === 'venas' ? '#6688FF'
-    : '#FFDD44'
+    : item.type === 'nervios' ? '#FFDD44'
+    : '#E0B850'
   const typeBg = item.type === 'arterias' ? 'rgba(238,34,51,0.1)'
     : item.type === 'venas' ? 'rgba(34,85,221,0.1)'
-    : 'rgba(204,170,0,0.1)'
+    : item.type === 'nervios' ? 'rgba(204,170,0,0.1)'
+    : 'rgba(200,155,40,0.1)'
   const typeBorder = item.type === 'arterias' ? 'rgba(238,34,51,0.2)'
     : item.type === 'venas' ? 'rgba(34,85,221,0.2)'
-    : 'rgba(204,170,0,0.2)'
+    : item.type === 'nervios' ? 'rgba(204,170,0,0.2)'
+    : 'rgba(200,155,40,0.2)'
 
   return (
     <motion.article
@@ -396,18 +428,33 @@ function GalleryCard({ item, profile, profileData, onCompare, index, textureMode
 
       {/* Info row */}
       <div className="px-3 pt-3 pb-2">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium text-white">{item.label}</p>
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-white truncate">{item.label}</p>
             <p className="text-xs text-white/35 mt-0.5">{item.region}</p>
           </div>
-          <span
-            className="text-[10px] px-2 py-0.5 rounded capitalize"
-            style={{ background: typeBg, color: typeColor, border: `1px solid ${typeBorder}` }}
-            aria-label={`Tipo: ${item.type}`}
-          >
-            {item.type}
-          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span
+              className="text-[10px] px-2 py-0.5 rounded capitalize"
+              style={{ background: typeBg, color: typeColor, border: `1px solid ${typeBorder}` }}
+              aria-label={`Tipo: ${item.type}`}
+            >
+              {item.type}
+            </span>
+            <button
+              onClick={(e) => { e.stopPropagation(); onView3D(item) }}
+              className="flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium text-white/50 hover:text-white transition-all focus:outline-none focus:ring-2"
+              style={{
+                background: 'rgba(255,255,255,0.05)',
+                border: '1px solid rgba(255,255,255,0.1)',
+                '--tw-ring-color': profileData?.accent ?? '#00C896',
+              }}
+              title="Ver en 3D"
+              aria-label={`Ver ${item.label} en 3D`}
+            >
+              <Box size={10} aria-hidden="true" /> 3D
+            </button>
+          </div>
         </div>
       </div>
 
@@ -427,10 +474,11 @@ function GalleryCard({ item, profile, profileData, onCompare, index, textureMode
 
 // ─── Main Gallery ─────────────────────────────────────────────────────────────
 
-export default function Gallery() {
+export default function Gallery({ onNavigate }) {
   const { profile, profileData } = useProfile()
   const [activeFilter, setActiveFilter] = useState('Todas')
   const [compareItem, setCompareItem]   = useState(null)
+  const [view3DItem,  setView3DItem]    = useState(null)
   const [textureMode, setTextureMode]   = useState(false)
   const headingId = useId()
 
@@ -451,6 +499,8 @@ export default function Gallery() {
             Ilustraciones filtradas
           </h2>
           <p className="text-white/40 text-sm max-w-lg">
+            <span className="text-white/60 font-medium">{filtered.length}</span> de{' '}
+            <span className="text-white/60 font-medium">{ANATOMY_ITEMS.length}</span> estructuras —{' '}
             Haz clic en cualquier ilustración para el modo comparación lado a lado.
             {profile && ' Los paneles educativos bajo cada imagen ofrecen estrategias compensatorias para tu perfil.'}
           </p>
@@ -480,13 +530,24 @@ export default function Gallery() {
             </span>
           </motion.div>
         ) : (
-          <div
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
             role="status"
-            className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm mb-6 text-white/40"
-            style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}
+            className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm mb-6"
+            style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}
           >
-            Sin perfil activo — ilustraciones en colores originales. Selecciona un perfil para activar filtros y paneles educativos.
-          </div>
+            <span className="text-white/40">Sin perfil activo — ilustraciones en colores originales.</span>
+            {onNavigate && (
+              <button
+                onClick={() => onNavigate('profile')}
+                className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all hover:scale-105 text-black"
+                style={{ background: '#00C896' }}
+              >
+                Seleccionar perfil <ArrowRight size={11} />
+              </button>
+            )}
+          </motion.div>
         )}
 
         {/* Type filters + texture toggle */}
@@ -556,6 +617,10 @@ export default function Gallery() {
                 <span style={{ fontFamily: 'monospace', letterSpacing: 1, color: '#FFDD44' }}>— —</span>
                 Nervios
               </span>
+              <span className="flex items-center gap-1.5 text-white/55">
+                <span style={{ fontFamily: 'monospace', letterSpacing: 1, color: '#E0B850', fontSize: 10 }}>◇ ◇</span>
+                Tendones
+              </span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -572,17 +637,54 @@ export default function Gallery() {
               profile={profile}
               profileData={profileData}
               onCompare={setCompareItem}
+              onView3D={setView3DItem}
               index={i}
               textureMode={textureMode}
             />
           ))}
         </section>
+
+        {/* Next section CTA */}
+        {onNavigate && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4"
+            style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
+          >
+            <div>
+              <p className="text-sm font-medium text-white/70 mb-0.5">¿Quieres simular tu propia imagen?</p>
+              <p className="text-xs text-white/35">Sube cualquier imagen médica y observa cómo la percibe cada tipo de daltonismo.</p>
+            </div>
+            <button
+              onClick={() => onNavigate('simulator')}
+              className="shrink-0 group flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium text-black transition-all hover:scale-105 active:scale-95"
+              style={{ background: profileData?.accent || '#00C896' }}
+            >
+              Ir al Simulador
+              <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+            </button>
+          </motion.div>
+        )}
       </div>
 
       {/* Compare modal */}
       <AnimatePresence>
         {compareItem && (
           <CompareModal item={compareItem} onClose={() => setCompareItem(null)} textureMode={textureMode} />
+        )}
+      </AnimatePresence>
+
+      {/* 3D viewer modal */}
+      <AnimatePresence>
+        {view3DItem && (
+          <AnatomyViewer3D
+            item={view3DItem}
+            profile={profile}
+            profileData={profileData}
+            onClose={() => setView3DItem(null)}
+          />
         )}
       </AnimatePresence>
     </main>

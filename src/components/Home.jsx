@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, Eye, Layers, Zap } from 'lucide-react'
+import { ArrowRight, Eye, Layers, Zap, Compass, Grid, Camera } from 'lucide-react'
 
 const stagger = {
   container: { animate: { transition: { staggerChildren: 0.1 } } },
@@ -10,12 +10,15 @@ const stagger = {
 }
 
 const FEATURES = [
-  { icon: Eye, title: '3 perfiles de visión', desc: 'Deuteranopia, protanopia y tritanopia con filtros precisos.' },
-  { icon: Layers, title: 'Galería anatómica', desc: '9 ilustraciones de venas, arterias y nervios adaptadas a tu perfil.' },
-  { icon: Zap, title: 'Sin servidor', desc: 'El procesamiento ocurre completamente en tu navegador.' },
+  { icon: Eye,    title: '3 perfiles de visión',  desc: 'Deuteranopia, protanopia y tritanopia con filtros Machado 2009 científicamente validados.' },
+  { icon: Layers, title: '11 ilustraciones',       desc: 'Arterias, venas, nervios y tendones con paneles educativos personalizados por perfil.' },
+  { icon: Camera, title: 'Cámara en tiempo real', desc: 'Daltonización frame a frame con requestAnimationFrame, sin datos al servidor.' },
+  { icon: Grid,   title: 'Modo comparación',      desc: 'Visión estándar vs. tu perfil lado a lado. Exporta los 4 paneles como PDF.' },
+  { icon: Zap,    title: 'Sin servidor',           desc: 'Todo el procesamiento ocurre en tu navegador. Ningún pixel sale de tu dispositivo.' },
+  { icon: Compass,'title': 'Tour guiado',          desc: 'Aprende el flujo completo de la plataforma en 5 pasos interactivos.' },
 ]
 
-export default function Home({ onStart }) {
+export default function Home({ onStart, onTour }) {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-6 pt-14">
       {/* Ambient glow */}
@@ -72,13 +75,13 @@ export default function Home({ onStart }) {
           className="text-white/50 text-lg max-w-xl mx-auto mb-10 leading-relaxed"
         >
           Plataforma diseñada para estudiantes de medicina con daltonismo.
-          Filtra venas, nervios y arterias según tu tipo de visión color.
+          Filtra venas, nervios, arterias y tendones según tu tipo de visión color.
         </motion.p>
 
         {/* CTA */}
         <motion.div variants={stagger.item} className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-16">
           <button
-            onClick={onStart}
+            onClick={() => onStart()}
             className="group flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-medium text-black transition-all duration-200 hover:scale-105 active:scale-95"
             style={{ background: '#00C896' }}
           >
@@ -92,10 +95,21 @@ export default function Home({ onStart }) {
           >
             Ver galería
           </button>
+          {onTour && (
+            <button
+              onClick={onTour}
+              className="flex items-center gap-2 px-5 py-3.5 rounded-xl text-sm font-medium text-white/40 transition-all duration-200 hover:text-white/70 hover:bg-white/5"
+              style={{ border: '1px solid rgba(255,255,255,0.07)' }}
+              title="Tour guiado de la plataforma"
+            >
+              <Compass size={14} />
+              Tour
+            </button>
+          )}
         </motion.div>
 
         {/* Feature cards */}
-        <motion.div variants={stagger.item} className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <motion.div variants={stagger.item} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
           {FEATURES.map(({ icon: Icon, title, desc }) => (
             <div
               key={title}
@@ -120,7 +134,7 @@ export default function Home({ onStart }) {
           className="flex items-center justify-center gap-8 mt-12 pt-8"
           style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
         >
-          {[['8%','hombres con daltonismo'],['300M','personas en el mundo'],['0','datos al servidor']].map(([n,l]) => (
+          {[['8%','hombres con daltonismo'],['300M','personas en el mundo'],['11','ilustraciones anatómicas'],['0','datos al servidor']].map(([n,l]) => (
             <div key={l} className="text-center">
               <p className="font-display text-2xl font-700 text-white">{n}</p>
               <p className="text-xs text-white/30 mt-0.5">{l}</p>

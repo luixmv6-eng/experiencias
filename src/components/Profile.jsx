@@ -1,6 +1,6 @@
 import { useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Check, ArrowRight } from 'lucide-react'
+import { Check, ArrowRight, Layers, Grid } from 'lucide-react'
 import { useProfile } from '../hooks/useProfile'
 import { PROFILE_LIST, applyColorFilter } from '../utils/colorFilters'
 
@@ -36,7 +36,24 @@ export default function Profile({ onContinue }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <p className="text-xs font-medium tracking-widest uppercase text-white/30 mb-3">Paso 1 de 2</p>
+          {/* Step indicator */}
+          <div className="flex items-center gap-2 mb-5">
+            <div className="flex items-center gap-1.5">
+              <div
+                className="flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-bold text-black"
+                style={{ background: '#00C896' }}
+              >1</div>
+              <span className="text-xs text-white/60 font-medium">Perfil</span>
+            </div>
+            <div className="w-8 h-px" style={{ background: 'rgba(255,255,255,0.15)' }} />
+            <div className="flex items-center gap-1.5">
+              <div
+                className="flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-bold"
+                style={{ background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.35)' }}
+              >2</div>
+              <span className="text-xs text-white/30">Galería</span>
+            </div>
+          </div>
           <h2 className="font-display text-3xl font-700 text-white mb-2">Selecciona tu perfil visual</h2>
           <p className="text-white/40 text-sm mb-8 max-w-lg leading-relaxed">
             Esta selección adapta automáticamente los colores de toda la plataforma y aplica los filtros precisos sobre cada ilustración anatómica.

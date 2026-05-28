@@ -828,9 +828,245 @@ export function drawMedian(ctx) {
   ctx.restore()
 }
 
+// ─── TENDONES ────────────────────────────────────────────────────────────────
+
+export function drawAchilles(ctx) {
+  bg(ctx)
+  ctx.save()
+
+  // Gastrocnemius / soleus complex (muscle block, warm rose)
+  ctx.fillStyle = 'rgba(180,95,105,0.10)'
+  ctx.strokeStyle = 'rgba(200,120,130,0.18)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4])
+  ctx.beginPath(); ctx.roundRect(108, 0, 165, 128, 8); ctx.fill(); ctx.stroke()
+  ctx.setLineDash([])
+  ctx.fillStyle = 'rgba(210,135,145,0.3)'; ctx.font = '8px DM Sans'
+  ctx.fillText('gastrocnemio', 128, 32)
+  ctx.fillText('sóleo', 158, 48)
+
+  // Calcaneus bone
+  ctx.fillStyle = 'rgba(215,205,175,0.12)'
+  ctx.strokeStyle = 'rgba(215,205,175,0.28)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4])
+  ctx.beginPath(); ctx.roundRect(118, 208, 145, 52, 10); ctx.fill(); ctx.stroke()
+  ctx.setLineDash([])
+  ctx.fillStyle = 'rgba(215,205,175,0.5)'; ctx.font = '9px DM Sans'
+  ctx.fillText('calcáneo', 165, 238)
+
+  // Kager's fat pad (triangular, anterior to tendon)
+  ctx.fillStyle = 'rgba(195,175,70,0.07)'
+  ctx.beginPath()
+  ctx.moveTo(125, 128); ctx.lineTo(175, 128); ctx.lineTo(190, 208); ctx.lineTo(125, 208)
+  ctx.closePath(); ctx.fill()
+  ctx.strokeStyle = 'rgba(195,175,70,0.13)'; ctx.lineWidth = 0.5; ctx.setLineDash([2, 3])
+  ctx.stroke(); ctx.setLineDash([])
+  ctx.fillStyle = 'rgba(195,175,70,0.28)'; ctx.font = '8px DM Sans'
+  ctx.fillText('triángulo de Kager', 92, 178)
+
+  // Main Achilles tendon — layered amber/cream collagen
+  const mainPath = () => {
+    ctx.beginPath()
+    ctx.moveTo(175, 128)
+    ctx.bezierCurveTo(174, 155, 172, 180, 188, 208)
+  }
+  ctx.save()
+  ctx.shadowColor = '#C09030'; ctx.shadowBlur = 12
+  ctx.strokeStyle = '#7A5010'; ctx.lineWidth = 32; ctx.lineCap = 'round'; mainPath(); ctx.stroke()
+  ctx.shadowBlur = 0
+  ctx.strokeStyle = '#C08828'; ctx.lineWidth = 24; mainPath(); ctx.stroke()
+  ctx.strokeStyle = '#E0B850'; ctx.lineWidth = 14; mainPath(); ctx.stroke()
+  ctx.strokeStyle = '#F5DC80'; ctx.lineWidth = 6; mainPath(); ctx.stroke()
+  ctx.strokeStyle = 'rgba(255,248,200,0.7)'; ctx.lineWidth = 2; mainPath(); ctx.stroke()
+  ctx.restore()
+
+  // Collagen fiber bundles (longitudinal fascicles — tendon hallmark)
+  ctx.save()
+  ctx.setLineDash([7, 4])
+  for (let i = -3; i <= 3; i++) {
+    ctx.strokeStyle = `rgba(255,235,140,${0.18 + 0.05 * Math.abs(i)})`
+    ctx.lineWidth = 0.9
+    ctx.beginPath()
+    ctx.moveTo(175 + i * 3.5, 128)
+    ctx.bezierCurveTo(174 + i * 3.5, 155, 172 + i * 3, 180, 188 + i * 2, 208)
+    ctx.stroke()
+  }
+  ctx.setLineDash([])
+  ctx.restore()
+
+  // Retrocalcaneal bursa (small oval, bluish sac)
+  ctx.beginPath(); ctx.ellipse(186, 210, 9, 5, -0.25, 0, Math.PI * 2)
+  ctx.fillStyle = 'rgba(90,160,255,0.18)'; ctx.fill()
+  ctx.strokeStyle = 'rgba(90,160,255,0.4)'; ctx.lineWidth = 0.8; ctx.stroke()
+  ctx.fillStyle = 'rgba(90,160,255,0.55)'; ctx.font = '7px DM Sans'
+  ctx.fillText('bolsa', 192, 213)
+
+  // Sharpey's fibers (periosteal insertion)
+  ctx.save()
+  ctx.strokeStyle = 'rgba(215,190,100,0.5)'; ctx.lineWidth = 1; ctx.setLineDash([2, 3])
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath(); ctx.moveTo(178 + i * 4, 210); ctx.lineTo(175 + i * 4, 226); ctx.stroke()
+  }
+  ctx.setLineDash([]); ctx.restore()
+
+  // Cross-section inset (oval tendon profile)
+  ctx.save()
+  ctx.beginPath(); ctx.ellipse(345, 40, 22, 13, 0, 0, Math.PI * 2)
+  ctx.fillStyle = '#7A5010'; ctx.fill()
+  ctx.beginPath(); ctx.ellipse(345, 40, 15, 9, 0, 0, Math.PI * 2)
+  ctx.fillStyle = '#C08828'; ctx.fill()
+  ctx.beginPath(); ctx.ellipse(345, 40, 7, 4.5, 0, 0, Math.PI * 2)
+  ctx.fillStyle = '#F5DC80'; ctx.fill()
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 0.5
+  ctx.beginPath(); ctx.ellipse(345, 40, 22, 13, 0, 0, Math.PI * 2); ctx.stroke()
+  ctx.restore()
+  label(ctx, 'corte T.', 326, 64, 'rgba(255,255,255,0.3)', 9)
+
+  // Labels
+  label(ctx, 'tendón de Aquiles', 196, 175, 'rgba(235,195,80,0.9)', 10)
+  label(ctx, 'fascículos colágenos', 22, 158, 'rgba(235,195,80,0.55)', 9)
+  label(ctx, 'inserción calcánea', 196, 222, 'rgba(215,185,90,0.6)', 9)
+  label(ctx, 'fibras de Sharpey', 196, 234, 'rgba(215,185,90,0.42)', 8)
+
+  ctx.restore()
+}
+
+export function drawPatellar(ctx) {
+  bg(ctx)
+  ctx.save()
+
+  // Distal femur
+  ctx.fillStyle = 'rgba(215,205,175,0.10)'
+  ctx.strokeStyle = 'rgba(215,205,175,0.22)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4])
+  ctx.beginPath(); ctx.roundRect(125, 0, 130, 38, 6); ctx.fill(); ctx.stroke()
+  ctx.setLineDash([])
+  ctx.fillStyle = 'rgba(215,205,175,0.45)'; ctx.font = '8px DM Sans'
+  ctx.fillText('fémur distal', 155, 22)
+
+  // Patella (kneecap)
+  ctx.fillStyle = 'rgba(215,205,175,0.18)'
+  ctx.beginPath(); ctx.ellipse(190, 88, 44, 34, 0, 0, Math.PI * 2); ctx.fill()
+  ctx.strokeStyle = 'rgba(215,205,175,0.38)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4])
+  ctx.beginPath(); ctx.ellipse(190, 88, 44, 34, 0, 0, Math.PI * 2); ctx.stroke()
+  ctx.setLineDash([])
+  ctx.fillStyle = 'rgba(215,205,175,0.65)'; ctx.font = '10px DM Sans'
+  ctx.fillText('rótula', 174, 92)
+
+  // Proximal tibia
+  ctx.fillStyle = 'rgba(215,205,175,0.10)'
+  ctx.strokeStyle = 'rgba(215,205,175,0.22)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4])
+  ctx.beginPath(); ctx.roundRect(125, 210, 130, 50, 6); ctx.fill(); ctx.stroke()
+  ctx.setLineDash([])
+  ctx.fillStyle = 'rgba(215,205,175,0.4)'; ctx.font = '8px DM Sans'
+  ctx.fillText('tibia proximal', 148, 237)
+
+  // Quadriceps tendon (above patella)
+  const quadPath = () => {
+    ctx.beginPath(); ctx.moveTo(190, 4); ctx.bezierCurveTo(190, 20, 190, 38, 190, 54)
+  }
+  ctx.save()
+  ctx.strokeStyle = '#7A5010'; ctx.lineWidth = 20; ctx.lineCap = 'round'; quadPath(); ctx.stroke()
+  ctx.strokeStyle = '#C08828'; ctx.lineWidth = 14; quadPath(); ctx.stroke()
+  ctx.strokeStyle = '#E8C060'; ctx.lineWidth = 7; quadPath(); ctx.stroke()
+  ctx.strokeStyle = 'rgba(255,240,180,0.7)'; ctx.lineWidth = 1.8; quadPath(); ctx.stroke()
+  ctx.restore()
+
+  // Patellar tendon/ligament (patella → tibia)
+  const patPath = () => {
+    ctx.beginPath()
+    ctx.moveTo(190, 122)
+    ctx.bezierCurveTo(188, 152, 186, 180, 185, 210)
+  }
+  ctx.save()
+  ctx.shadowColor = '#B88020'; ctx.shadowBlur = 10
+  ctx.strokeStyle = '#7A5010'; ctx.lineWidth = 26; ctx.lineCap = 'round'; patPath(); ctx.stroke()
+  ctx.shadowBlur = 0
+  ctx.strokeStyle = '#C08828'; ctx.lineWidth = 20; patPath(); ctx.stroke()
+  ctx.strokeStyle = '#E8C060'; ctx.lineWidth = 11; patPath(); ctx.stroke()
+  ctx.strokeStyle = '#F8E090'; ctx.lineWidth = 4; patPath(); ctx.stroke()
+  ctx.strokeStyle = 'rgba(255,248,200,0.6)'; ctx.lineWidth = 1.5; patPath(); ctx.stroke()
+  ctx.restore()
+
+  // Collagen fascicles
+  ctx.save()
+  ctx.setLineDash([6, 4])
+  for (let i = -3; i <= 3; i++) {
+    ctx.strokeStyle = `rgba(255,235,130,${0.15 + 0.05 * Math.abs(i)})`
+    ctx.lineWidth = 0.9
+    ctx.beginPath()
+    ctx.moveTo(190 + i * 3, 122)
+    ctx.bezierCurveTo(188 + i * 3, 152, 186 + i * 3, 180, 185 + i * 2, 210)
+    ctx.stroke()
+  }
+  ctx.setLineDash([]); ctx.restore()
+
+  // Medial retinaculum (stabilizing band)
+  ctx.save()
+  ctx.strokeStyle = 'rgba(195,175,70,0.3)'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.setLineDash([7, 5])
+  ctx.beginPath(); ctx.moveTo(146, 88); ctx.bezierCurveTo(128, 128, 132, 170, 148, 210); ctx.stroke()
+  ctx.setLineDash([]); ctx.restore()
+
+  // Lateral retinaculum
+  ctx.save()
+  ctx.strokeStyle = 'rgba(195,175,70,0.3)'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.setLineDash([7, 5])
+  ctx.beginPath(); ctx.moveTo(234, 88); ctx.bezierCurveTo(252, 128, 248, 170, 232, 210); ctx.stroke()
+  ctx.setLineDash([]); ctx.restore()
+
+  // Infrapatellar fat pad (Hoffa)
+  ctx.fillStyle = 'rgba(195,175,60,0.07)'
+  ctx.beginPath()
+  ctx.moveTo(148, 122); ctx.bezierCurveTo(150, 162, 155, 188, 185, 210)
+  ctx.lineTo(190, 122); ctx.closePath(); ctx.fill()
+  ctx.fillStyle = 'rgba(195,175,60,0.3)'; ctx.font = '7px DM Sans'
+  ctx.fillText('cojín graso de Hoffa', 95, 172)
+
+  // Tibial tuberosity insertion (Sharpey's fibers)
+  ctx.save()
+  ctx.strokeStyle = 'rgba(215,190,100,0.5)'; ctx.lineWidth = 1; ctx.setLineDash([2, 3])
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath(); ctx.moveTo(180 + i * 4, 210); ctx.lineTo(178 + i * 4, 225); ctx.stroke()
+  }
+  ctx.setLineDash([]); ctx.restore()
+
+  // Cross-section inset
+  ctx.save()
+  ctx.beginPath(); ctx.ellipse(343, 40, 20, 12, 0, 0, Math.PI * 2)
+  ctx.fillStyle = '#7A5010'; ctx.fill()
+  ctx.beginPath(); ctx.ellipse(343, 40, 13, 8, 0, 0, Math.PI * 2)
+  ctx.fillStyle = '#C08828'; ctx.fill()
+  ctx.beginPath(); ctx.ellipse(343, 40, 6, 4, 0, 0, Math.PI * 2)
+  ctx.fillStyle = '#F5DC80'; ctx.fill()
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 0.5
+  ctx.beginPath(); ctx.ellipse(343, 40, 20, 12, 0, 0, Math.PI * 2); ctx.stroke()
+  ctx.restore()
+  label(ctx, 'corte T.', 326, 62, 'rgba(255,255,255,0.3)', 9)
+
+  // Labels
+  label(ctx, 'tendón rotuliano', 200, 168, 'rgba(235,195,75,0.9)', 10)
+  label(ctx, 'tendón cuadricipital', 200, 28, 'rgba(235,195,75,0.62)', 9)
+  label(ctx, 'retináculo med.', 68, 152, 'rgba(195,175,70,0.5)', 9)
+  label(ctx, 'retináculo lat.', 240, 152, 'rgba(195,175,70,0.5)', 9)
+  label(ctx, 'tuberos. tibial', 196, 222, 'rgba(215,185,90,0.55)', 9)
+
+  ctx.restore()
+}
+
 // ─── Item registry ────────────────────────────────────────────────────────────
 
 export const ANATOMY_ITEMS = [
+  {
+    id: 'achilles',
+    label: 'Tendón de Aquiles',
+    type: 'tendones',
+    draw: drawAchilles,
+    region: 'Pierna',
+    clinicalNote: 'El tendón más grueso del cuerpo (hasta 15 mm). Confluencia del gastrocnemio y sóleo. La zona hipovascular 2–6 cm proximal a la inserción calcánea concentra el 75 % de las roturas. Las fibras de Sharpey anclan el colágeno al periostio. La bolsa retrocalcánea puede inflamarse simulando tendinopatía.',
+  },
+  {
+    id: 'patellar',
+    label: 'Tendón Rotuliano',
+    type: 'tendones',
+    draw: drawPatellar,
+    region: 'Rodilla',
+    clinicalNote: 'Técnicamente un ligamento (hueso-hueso: rótula → tibia). Continuación del tendón cuadricipital; actúa como palanca del aparato extensor de la rodilla. La tuberosidad tibial es su inserción distal, afectada en la enfermedad de Osgood-Schlatter. Los retináculos medial y lateral estabilizan la rótula en el surco troclear.',
+  },
   {
     id: 'carotid',
     label: 'Arteria Carótida',

@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual de Usuario — MedVision</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand-teal:   #00C896;
+      --brand-orange: #E8572A;
+      --brand-blue:   #3B82F6;
+      --dark-bg:      #050A0F;
+      --card-bg:      #0D1820;
+      --border:       rgba(0,200,150,0.18);
+      --text:         #E8EDF2;
+      --muted:        #8899A8;
+      --white:        #ffffff;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--dark-bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    /* ===== DOWNLOAD BUTTON (solo pantalla) ===== */
+    #download-btn {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      z-index: 9999;
+      background: var(--brand-teal);
+      color: #000;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 22px;
+      cursor: pointer;
+      font-size: 14px;
+      box-shadow: 0 4px 20px rgba(0,200,150,0.35);
+      transition: transform .15s, box-shadow .15s;
+    }
+    #download-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(0,200,150,0.5); }
+
+    /* ===== WRAPPER ===== */
+    .doc {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 28px 80px;
+    }
+
+    /* ===== COVER PAGE ===== */
+    .cover {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 60px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 0%,  rgba(0,200,150,.15) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 80%,  rgba(59,130,246,.10) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .logo-svg {
+      width: 90px;
+      height: 90px;
+      margin-bottom: 32px;
+    }
+    .cover h1 {
+      font-size: 3.4rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, var(--brand-teal) 0%, #7FFFD4 50%, var(--brand-blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+    }
+    .cover .tagline {
+      font-size: 1.15rem;
+      color: var(--muted);
+      margin-top: 16px;
+      max-width: 480px;
+    }
+    .cover .version-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 32px;
+      padding: 8px 18px;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      color: var(--brand-teal);
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(0,200,150,.07);
+    }
+    .cover .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 48px;
+      width: 100%;
+      max-width: 520px;
+    }
+    .meta-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 12px;
+      font-size: 13px;
+    }
+    .meta-card .label { color: var(--muted); margin-bottom: 4px; }
+    .meta-card .value { color: var(--brand-teal); font-weight: 700; font-size: 14px; }
+
+    /* ===== TABLE OF CONTENTS ===== */
+    .toc-page {
+      padding: 64px 0 32px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 60px;
+    }
+    .toc-page h2 { font-size: 1.6rem; font-weight: 700; color: var(--brand-teal); margin-bottom: 28px; }
+    .toc-list { list-style: none; counter-reset: toc; }
+    .toc-list li {
+      counter-increment: toc;
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px dashed rgba(255,255,255,.06);
+      font-size: 15px;
+    }
+    .toc-list li::before {
+      content: counter(toc) ".";
+      color: var(--brand-teal);
+      font-weight: 700;
+      min-width: 24px;
+    }
+    .toc-list a { color: var(--text); text-decoration: none; }
+    .toc-list a:hover { color: var(--brand-teal); }
+    .toc-dots {
+      flex: 1;
+      border-bottom: 2px dotted rgba(255,255,255,.08);
+      margin: 0 8px 4px;
+    }
+    .toc-page-num { color: var(--muted); font-size: 13px; min-width: 18px; text-align: right; }
+
+    /* ===== SECTIONS ===== */
+    section {
+      margin-bottom: 72px;
+      scroll-margin-top: 32px;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-number {
+      background: linear-gradient(135deg, var(--brand-teal), #7FFFD4);
+      color: #000;
+      font-weight: 800;
+      font-size: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .section-header h2 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    p { margin-bottom: 16px; color: var(--text); }
+    h3 { font-size: 1.12rem; font-weight: 700; color: var(--brand-teal); margin: 28px 0 12px; }
+    h4 { font-size: .95rem; font-weight: 600; color: #7FFFD4; margin: 20px 0 8px; }
+    ul, ol { padding-left: 22px; margin-bottom: 16px; }
+    li { margin-bottom: 6px; }
+    strong { color: var(--white); }
+    code {
+      background: rgba(0,200,150,.12);
+      color: var(--brand-teal);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-family: 'Consolas', monospace;
+    }
+
+    /* ===== CALLOUT BOXES ===== */
+    .callout {
+      border-left: 4px solid var(--brand-teal);
+      background: rgba(0,200,150,.07);
+      border-radius: 0 10px 10px 0;
+      padding: 16px 20px;
+      margin: 20px 0;
+    }
+    .callout.warn {
+      border-color: var(--brand-orange);
+      background: rgba(232,87,42,.07);
+    }
+    .callout.info {
+      border-color: var(--brand-blue);
+      background: rgba(59,130,246,.07);
+    }
+    .callout .callout-title {
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .callout.warn .callout-title { color: var(--brand-orange); }
+    .callout.info .callout-title  { color: var(--brand-blue); }
+    .callout .callout-title:not(.warn .callout-title):not(.info .callout-title) { color: var(--brand-teal); }
+
+    /* ===== CARDS GRID ===== */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 24px 0; }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card .card-icon {
+      font-size: 24px;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .card .card-title { font-weight: 700; color: var(--white); margin-bottom: 6px; font-size: 15px; }
+    .card .card-desc  { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    /* ===== STEPS ===== */
+    .steps { counter-reset: step; margin: 20px 0; }
+    .step {
+      counter-increment: step;
+      display: flex;
+      gap: 18px;
+      margin-bottom: 20px;
+      align-items: flex-start;
+    }
+    .step-num {
+      background: rgba(0,200,150,.12);
+      border: 1.5px solid var(--brand-teal);
+      color: var(--brand-teal);
+      font-weight: 800;
+      font-size: 14px;
+      min-width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .step-content .step-title { font-weight: 700; color: var(--white); margin-bottom: 4px; }
+    .step-content p { margin-bottom: 0; font-size: 14px; }
+
+    /* ===== SCREEN MOCKUP ===== */
+    .mockup {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      margin: 28px 0;
+    }
+    .mockup-bar {
+      background: rgba(0,200,150,.06);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .mockup-dot.r { background: #FF5F56; }
+    .mockup-dot.y { background: #FFBD2E; }
+    .mockup-dot.g { background: #27C93F; }
+    .mockup-url {
+      background: rgba(255,255,255,.06);
+      border-radius: 5px;
+      padding: 4px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 8px;
+    }
+    .mockup-body { padding: 24px 20px; }
+
+    /* ===== NAV DEMO ===== */
+    .nav-demo {
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0;
+      font-size: 13px;
+    }
+    .nav-demo .brand { color: var(--brand-teal); font-weight: 800; font-size: 15px; }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav-link { color: var(--muted); padding: 4px 8px; border-radius: 5px; }
+    .nav-link.active {
+      color: var(--brand-teal);
+      background: rgba(0,200,150,.10);
+    }
+
+    /* ===== TABLE ===== */
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+    th {
+      background: rgba(0,200,150,.10);
+      color: var(--brand-teal);
+      font-weight: 700;
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 2px solid var(--border);
+    }
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.05);
+      vertical-align: top;
+    }
+    tr:hover td { background: rgba(255,255,255,.02); }
+
+    /* ===== FAQ ===== */
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .faq-q {
+      background: var(--card-bg);
+      padding: 16px 20px;
+      font-weight: 700;
+      color: var(--white);
+      font-size: 14px;
+    }
+    .faq-q::before { content: '❓ '; }
+    .faq-a {
+      padding: 14px 20px;
+      font-size: 14px;
+      color: var(--muted);
+      background: rgba(255,255,255,.01);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ===== CONTACT CARDS ===== */
+    .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 20px; }
+    .contact-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      text-align: center;
+    }
+    .contact-card .icon { font-size: 28px; margin-bottom: 10px; }
+    .contact-card .title { font-weight: 700; color: var(--white); margin-bottom: 6px; font-size: 14px; }
+    .contact-card .detail { font-size: 13px; color: var(--brand-teal); }
+
+    /* ===== DIVIDER ===== */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 48px 0;
+    }
+
+    /* ===== FOOTER ===== */
+    .doc-footer {
+      text-align: center;
+      padding: 40px 0 20px;
+      color: var(--muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+    }
+    .doc-footer strong { color: var(--brand-teal); }
+
+    /* ===== PRINT / PDF ===== */
+    @media print {
+      body { background: #fff !important; color: #111 !important; font-size: 13px; }
+      #download-btn { display: none !important; }
+      :root {
+        --dark-bg: #fff;
+        --card-bg: #f7f9fb;
+        --text: #1a1a2e;
+        --muted: #555;
+        --white: #000;
+        --border: rgba(0,0,0,.12);
+      }
+      .cover { min-height: auto; page-break-after: always; padding: 40px 20px; }
+      section { page-break-inside: avoid; }
+      .callout, .card, .faq-item, .contact-card { page-break-inside: avoid; }
+      .mockup-bar { display: none; }
+      a { color: inherit; text-decoration: none; }
+      h1, h2, h3, h4 { color: #000 !important; -webkit-text-fill-color: #000 !important; }
+      .section-number { background: #00C896 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .cover h1 { -webkit-text-fill-color: #00A876 !important; color: #00A876 !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- DOWNLOAD BUTTON -->
+<button id="download-btn" onclick="window.print()">⬇ Descargar PDF</button>
+
+<div class="doc">
+
+  <!-- ===========================
+       1. PORTADA
+  ============================ -->
+  <div class="cover">
+    <!-- Logo SVG inline -->
+    <svg class="logo-svg" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="45" cy="45" r="44" stroke="#00C896" stroke-width="2" fill="rgba(0,200,150,0.07)"/>
+      <!-- Eye shape -->
+      <path d="M18 45 C28 28, 62 28, 72 45 C62 62, 28 62, 18 45Z"
+            stroke="#00C896" stroke-width="2.5" fill="none"/>
+      <!-- Iris -->
+      <circle cx="45" cy="45" r="11" stroke="#00C896" stroke-width="2" fill="rgba(0,200,150,0.15)"/>
+      <!-- Pupil -->
+      <circle cx="45" cy="45" r="5" fill="#00C896"/>
+      <!-- Color arcs (daltonism spectrum) -->
+      <path d="M32 37 Q45 28 58 37" stroke="#E8572A" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M30 45 Q45 34 60 45" stroke="#3B82F6" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".6"/>
+    </svg>
+
+    <h1>MedVision</h1>
+    <p class="tagline">Anatomía sin barreras de color<br>Plataforma educativa para estudiantes de medicina con daltonismo</p>
+
+    <div class="version-badge">
+      <span>📄</span> Manual de Usuario &nbsp;·&nbsp; Versión 1.0 &nbsp;·&nbsp; Mayo 2026
+    </div>
+
+    <div class="meta-grid">
+      <div class="meta-card">
+        <div class="label">Plataforma</div>
+        <div class="value">Web / PWA</div>
+      </div>
+      <div class="meta-card">
+        <div class="label">Idioma</div>
+        <div class="value">Español</div>
+      </div>
+      <div class="meta-card">
+        <div class="label">Versión App</div>
+        <div class="value">0.0.0-dev</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===========================
+       ÍNDICE
+  ============================ -->
+  <div class="toc-page" id="indice">
+    <h2>Índice de Contenidos</h2>
+    <ol class="toc-list">
+      <li><a href="#introduccion">Introducción / Bienvenida</a><span class="toc-dots"></span><span class="toc-page-num">2</span></li>
+      <li><a href="#requisitos">Requisitos e Instalación</a><span class="toc-dots"></span><span class="toc-page-num">3</span></li>
+      <li><a href="#primeros-pasos">Primeros Pasos — Acceso y Perfil Visual</a><span class="toc-dots"></span><span class="toc-page-num">4</span></li>
+      <li><a href="#interfaz">Descripción de la Interfaz (Mapa de la App)</a><span class="toc-dots"></span><span class="toc-page-num">5</span></li>
+      <li><a href="#funcionalidades">Guía de Funcionalidades</a><span class="toc-dots"></span><span class="toc-page-num">7</span></li>
+      <li><a href="#faq">Solución de Problemas (FAQ)</a><span class="toc-dots"></span><span class="toc-page-num">12</span></li>
+      <li><a href="#contacto">Contacto y Soporte</a><span class="toc-dots"></span><span class="toc-page-num">13</span></li>
+    </ol>
+  </div>
+
+  <!-- ===========================
+       2. INTRODUCCIÓN
+  ============================ -->
+  <section id="introduccion">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <h2>Introducción / Bienvenida</h2>
+    </div>
+
+    <p>
+      Bienvenido a <strong>MedVision</strong>, la primera plataforma educativa especializada en
+      proporcionar a estudiantes de medicina que padecen daltonismo acceso equitativo a los
+      contenidos visuales del estudio anatómico.
+    </p>
+
+    <div class="callout">
+      <div class="callout-title">¿Qué es MedVision?</div>
+      MedVision es una aplicación web progresiva (PWA) que simula, decodifica y adapta
+      imágenes anatómicas en tiempo real según el tipo de deficiencia cromática del usuario,
+      basándose en algoritmos científicos de modelado de visión del color.
+    </div>
+
+    <h3>¿A quién va dirigida?</h3>
+    <div class="cards">
+      <div class="card">
+        <span class="card-icon">🎓</span>
+        <div class="card-title">Estudiantes de Medicina</div>
+        <div class="card-desc">Alumnos de pregrado y posgrado que enfrentan dificultades con atlas anatómicos y material histológico a color.</div>
+      </div>
+      <div class="card">
+        <span class="card-icon">👁</span>
+        <div class="card-title">Personas con Daltonismo</div>
+        <div class="card-desc">Diseñada específicamente para los tres tipos más comunes: Deuteranopia, Protanopia y Tritanopia.</div>
+      </div>
+      <div class="card">
+        <span class="card-icon">🏫</span>
+        <div class="card-title">Docentes e Instituciones</div>
+        <div class="card-desc">Profesores que desean crear material didáctico accesible e inclusivo para sus aulas.</div>
+      </div>
+    </div>
+
+    <h3>¿Por qué es importante?</h3>
+    <p>El daltonismo afecta aproximadamente al <strong>8 % de los hombres</strong> y al
+    <strong>0.5 % de las mujeres</strong> a nivel mundial — más de <strong>300 millones de personas</strong>.
+    En medicina, esto representa un obstáculo significativo al momento de interpretar imágenes
+    en las que el color es clave para el diagnóstico diferencial.</p>
+
+    <table>
+      <thead>
+        <tr><th>Tipo</th><th>Prevalencia en hombres</th><th>Colores afectados</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Deuteranopia</td><td>6 %</td><td>Verde-rojo</td></tr>
+        <tr><td>Protanopia</td><td>1 %</td><td>Rojo-verde (percepción roja reducida)</td></tr>
+        <tr><td>Tritanopia</td><td>0.003 %</td><td>Azul-amarillo</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===========================
+       3. REQUISITOS
+  ============================ -->
+  <section id="requisitos">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <h2>Requisitos e Instalación</h2>
+    </div>
+
+    <h3>Especificaciones técnicas mínimas</h3>
+
+    <div class="cards">
+      <div class="card">
+        <span class="card-icon">🖥️</span>
+        <div class="card-title">Escritorio</div>
+        <div class="card-desc">
+          Windows 10 / macOS 12 / Ubuntu 20.04<br>
+          Chrome 90+, Firefox 90+, Safari 15+, Edge 90+<br>
+          RAM: 2 GB mínimo<br>
+          Pantalla: 1024 × 768 px
+        </div>
+      </div>
+      <div class="card">
+        <span class="card-icon">📱</span>
+        <div class="card-title">Móvil / Tablet</div>
+        <div class="card-desc">
+          iOS 14+ / Android 9+<br>
+          Safari Mobile / Chrome Mobile<br>
+          Pantalla: 360 px ancho mínimo<br>
+          Cámara requerida para VisionLink
+        </div>
+      </div>
+      <div class="card">
+        <span class="card-icon">🌐</span>
+        <div class="card-title">Conectividad</div>
+        <div class="card-desc">
+          Primera carga: conexión a internet<br>
+          Uso posterior: funciona <strong>sin conexión</strong> (PWA con Service Worker)<br>
+          Sin descarga en tienda de apps
+        </div>
+      </div>
+    </div>
+
+    <h3>Cómo acceder a la aplicación</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Abrir el navegador</div>
+          <p>Ingresa la URL de MedVision en la barra de direcciones de tu navegador preferido.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Instalar como PWA (opcional)</div>
+          <p>Haz clic en el ícono de instalación en la barra de direcciones (Chrome/Edge) o en
+          <em>"Añadir a pantalla de inicio"</em> (iOS Safari) para acceder como una app nativa.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">¡Listo!</div>
+          <p>No se requiere registro ni descarga adicional. La app funciona de inmediato.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-title">Uso sin conexión</div>
+      Tras la primera carga, MedVision queda disponible completamente offline gracias al Service Worker integrado.
+      Ideal para consultar material en bibliotecas o zonas con conectividad limitada.
+    </div>
+  </section>
+
+  <!-- ===========================
+       4. PRIMEROS PASOS
+  ============================ -->
+  <section id="primeros-pasos">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <h2>Primeros Pasos — Acceso y Perfil Visual</h2>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-title">Sin registro ni contraseña</div>
+      MedVision no requiere crear cuenta, iniciar sesión ni proporcionar datos personales.
+      Todo el procesamiento ocurre localmente en tu dispositivo — tu información no sale del navegador.
+    </div>
+
+    <h3>Seleccionar tu perfil visual</h3>
+    <p>Al ingresar por primera vez, te recomendamos configurar tu perfil para que toda la
+    plataforma se adapte a tu tipo de visión:</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Ir a "Perfil"</div>
+          <p>Haz clic en <strong>Perfil</strong> en la barra de navegación superior (o en el menú hamburger en móvil).</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Elegir tu tipo de daltonismo</div>
+          <p>Selecciona entre las tres tarjetas disponibles:</p>
+          <ul>
+            <li><strong style="color:#00C896">Deuteranopia</strong> — dificultad para distinguir verde de rojo (más común)</li>
+            <li><strong style="color:#E8572A">Protanopia</strong> — percepción reducida del rojo</li>
+            <li><strong style="color:#3B82F6">Tritanopia</strong> — dificultad con azul y amarillo</li>
+          </ul>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Ver la previsualización del espectro</div>
+          <p>Cada tarjeta muestra un lienzo Canvas con la simulación de cómo se percibe el espectro
+          de colores con ese tipo de visión.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">Confirmar selección</div>
+          <p>El perfil queda activo en toda la sesión. La barra de navegación mostrará un
+          <em>badge</em> con tu tipo seleccionado. Puedes cambiarlo en cualquier momento.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-title">Impacto clínico a tener en cuenta</div>
+      Cada perfil incluye un panel de "Impacto clínico" que describe los retos específicos que
+      enfrentas en histología, imágenes médicas y cirugía. Léelo para entender mejor cómo
+      MedVision te ayuda en cada área.
+    </div>
+  </section>
+
+  <!-- ===========================
+       5. INTERFAZ
+  ============================ -->
+  <section id="interfaz">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <h2>Descripción de la Interfaz (Mapa de la App)</h2>
+    </div>
+
+    <h3>Barra de Navegación Principal</h3>
+    <p>La barra superior fija está siempre visible y permite acceder a todos los módulos:</p>
+
+    <div class="mockup">
+      <div class="mockup-bar">
+        <div class="mockup-dot r"></div>
+        <div class="mockup-dot y"></div>
+        <div class="mockup-dot g"></div>
+        <span class="mockup-url">medvision.app</span>
+      </div>
+      <div class="mockup-body">
+        <div class="nav-demo">
+          <div class="brand">MedVision</div>
+          <div class="nav-links">
+            <span class="nav-link">Inicio</span>
+            <span class="nav-link active">Perfil ↖ activo</span>
+            <span class="nav-link">Galería</span>
+            <span class="nav-link">Simulador</span>
+            <span class="nav-link">VisionLink</span>
+            <span class="nav-link">Acerca de</span>
+          </div>
+          <div style="font-size:12px; color:#00C896; background:rgba(0,200,150,.12); padding:4px 10px; border-radius:5px;">
+            [Deuteranopia]
+          </div>
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin:0">
+          ↑ <em>Barra de navegación con badge de perfil activo (aparece tras seleccionar un perfil).</em><br>
+          En móvil, el menú se colapsa en un ícono ☰ en la esquina superior derecha.
+        </p>
+      </div>
+    </div>
+
+    <h3>Elementos de la Interfaz — Leyenda</h3>
+    <table>
+      <thead>
+        <tr><th>Elemento</th><th>Descripción</th><th>Ubicación</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>Badge de perfil</code></td><td>Muestra el tipo de visión seleccionado con color de acento</td><td>Barra superior, derecha</td></tr>
+        <tr><td><code>☰ Menú hamburger</code></td><td>Despliega el menú de navegación en pantallas pequeñas</td><td>Barra superior (móvil)</td></tr>
+        <tr><td><code>Tarjeta de perfil</code></td><td>Seleccionable; incluye previsualización de espectro en Canvas</td><td>Módulo Perfil</td></tr>
+        <tr><td><code>Botones de filtro</code></td><td>Filtran ilustraciones por tipo (venas / arterias / nervios)</td><td>Módulo Galería</td></tr>
+        <tr><td><code>Toggle "Texturas"</code></td><td>Activa patrones visuales alternativos al color</td><td>Módulo Galería</td></tr>
+        <tr><td><code>Modal Comparar</code></td><td>Vista a pantalla completa: original vs. filtrado</td><td>Clic en ilustración</td></tr>
+        <tr><td><code>Panel Educativo</code></td><td>Desplegable con retos y estrategias compensatorias</td><td>Bajo cada ilustración</td></tr>
+        <tr><td><code>Tabs Simular/Decodificar</code></td><td>Selector de modo en el Simulador</td><td>Módulo Simulador</td></tr>
+        <tr><td><code>Vista cámara</code></td><td>Feed en tiempo real con filtro de color aplicado</td><td>Módulo VisionLink</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Mapa de Pantallas</h3>
+    <div class="mockup">
+      <div class="mockup-body" style="font-family: monospace; font-size: 13px; line-height: 1.9; color: #8899A8;">
+        <span style="color:#00C896">🏠 Inicio</span><br>
+        &nbsp;&nbsp;├─ CTA "Seleccionar mi perfil" ──→ <span style="color:#00C896">👁 Perfil</span><br>
+        &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└─ "Ver galería anatómica" ──→ <span style="color:#00C896">🖼 Galería</span><br>
+        &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ Clic ilustración ──→ <span style="color:#3B82F6">🔲 Modal Comparar</span><br>
+        &nbsp;&nbsp;├─ CTA "Ver galería" ───────────→ <span style="color:#00C896">🖼 Galería</span><br>
+        &nbsp;&nbsp;├── <span style="color:#00C896">🔬 Simulador</span><br>
+        &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├─ Tab "Simular" (upload imagen → 4 paneles)<br>
+        &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└─ Tab "Decodificar" (upload → restaurar)<br>
+        &nbsp;&nbsp;├── <span style="color:#00C896">📷 VisionLink</span> (cámara en tiempo real)<br>
+        &nbsp;&nbsp;└── <span style="color:#00C896">ℹ️ Acerca de</span> (información científica)
+      </div>
+    </div>
+  </section>
+
+  <!-- ===========================
+       6. FUNCIONALIDADES
+  ============================ -->
+  <section id="funcionalidades">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <h2>Guía de Funcionalidades</h2>
+    </div>
+
+    <!-- 6.1 Inicio -->
+    <h3>5.1 Módulo: Inicio</h3>
+    <p>La pantalla de inicio es el punto de entrada a la plataforma. Contiene:</p>
+    <ul>
+      <li><strong>Hero section</strong>: nombre de la app, tagline y dos botones de acción rápida.</li>
+      <li><strong>Estadísticas</strong>: cifras sobre prevalencia del daltonismo (8 % hombres, 300 M personas).</li>
+      <li><strong>Tarjetas de características</strong>: resumen visual de los 5 módulos principales.</li>
+    </ul>
+    <div class="callout">
+      <div class="callout-title">Tip</div>
+      Usa el botón <strong>"Seleccionar mi perfil"</strong> para comenzar el flujo recomendado
+      antes de explorar la galería.
+    </div>
+
+    <!-- 6.2 Perfil -->
+    <h3>5.2 Módulo: Perfil Visual</h3>
+    <p>El perfil configura el filtro de color que se aplica en toda la aplicación.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Visualiza las 3 tarjetas</div>
+          <p>Cada tarjeta muestra el nombre del tipo, un lienzo con simulación de espectro y la
+          prevalencia estadística en la población.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Selecciona tu tipo</div>
+          <p>Haz clic en la tarjeta que corresponde a tu diagnóstico. La tarjeta se resalta con el
+          color de acento del perfil seleccionado.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Lee el Panel de Impacto Clínico</div>
+          <p>Despliega el panel para ver cómo afecta tu tipo de daltonismo a la lectura de
+          imágenes de histología, Atlas, PET/SPECT y cirugía.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6.3 Galería -->
+    <h3>5.3 Módulo: Galería Anatómica</h3>
+    <p>La galería contiene <strong>9 ilustraciones anatómicas procedurales</strong> adaptadas a
+    tu perfil visual.</p>
+
+    <h4>Filtrar ilustraciones</h4>
+    <ul>
+      <li>Haz clic en los botones <strong>Venas</strong>, <strong>Arterias</strong> o <strong>Nervios</strong> para ver solo ese grupo.</li>
+      <li>Usa <strong>"Todos"</strong> para ver el conjunto completo.</li>
+    </ul>
+
+    <h4>Activar modo Texturas</h4>
+    <ul>
+      <li>Haz clic en el botón <strong>Texturas</strong> en la barra de filtros.</li>
+      <li>Las arterias mostrarán líneas diagonales, las venas puntos y los nervios líneas horizontales, como complemento al color.</li>
+    </ul>
+
+    <h4>Ver comparación lado a lado</h4>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Haz clic en cualquier ilustración</div>
+          <p>Se abre el <strong>Modal de Comparación</strong> a pantalla completa.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Observa ambas versiones</div>
+          <p>A la izquierda: imagen con tu filtro aplicado. A la derecha: imagen original.
+          Un selector de perfil interno permite cambiar el filtro sin salir del modal.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Cerrar el modal</div>
+          <p>Presiona <code>Escape</code>, haz clic fuera del modal o en el botón ✕.</p>
+        </div>
+      </div>
+    </div>
+
+    <h4>Panel educativo por ilustración</h4>
+    <p>Debajo de cada tarjeta hay un desplegable con:</p>
+    <ul>
+      <li><strong>Reto visual</strong>: qué confusiones genera ese tipo de daltonismo en esa estructura.</li>
+      <li><strong>Estrategias compensatorias</strong>: técnicas clínicas para distinguir estructuras sin depender del color.</li>
+    </ul>
+
+    <!-- 6.4 Simulador -->
+    <h3>5.4 Módulo: Simulador</h3>
+    <p>El simulador permite procesar <strong>imágenes propias</strong> (fotos de atlas, láminas histológicas, etc.).</p>
+
+    <h4>Modo Simular — ver como una persona daltónica</h4>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Haz clic en la pestaña "Simular"</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Sube una imagen</div>
+          <p>Arrastra o selecciona cualquier imagen (JPG, PNG, WebP).</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Ver los 4 paneles</div>
+          <p>La imagen se procesa y se muestran cuatro variantes: Original, Deuteranopia, Protanopia y Tritanopia.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">Exportar a PDF (opcional)</div>
+          <p>Haz clic en <strong>"Exportar PDF"</strong> para guardar los 4 paneles como archivo PDF.</p>
+        </div>
+      </div>
+    </div>
+
+    <h4>Modo Decodificar — restaurar colores desde imagen daltónica</h4>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Haz clic en la pestaña "Decodificar"</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Sube una imagen con colores problemáticos</div>
+          <p>El sistema auto-detecta el tipo de daltonismo más probable.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Ver imagen restaurada</div>
+          <p>La imagen procesada muestra los colores recuperados mediante la inversión del algoritmo Machado et al. (2009).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-title">Tecnología detrás del Simulador</div>
+      MedVision implementa el algoritmo de Machado, Oliveira & Fernandes (2009) con transformaciones
+      en espacio de color LMS (Hunt-Pointer-Estévez). Todo el procesamiento ocurre en el Canvas 2D
+      del navegador — tus imágenes nunca se envían a un servidor.
+    </div>
+
+    <!-- 6.5 VisionLink -->
+    <h3>5.5 Módulo: VisionLink (Cámara en Tiempo Real)</h3>
+    <p>VisionLink aplica el filtro de color de tu perfil sobre la cámara de tu dispositivo en tiempo real (~30 fps).</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Ir a "VisionLink"</div>
+          <p>El navegador solicitará permiso para acceder a la cámara. Acepta para continuar.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Apuntar la cámara</div>
+          <p>Dirige la cámara hacia el material de estudio (libro, pantalla, lámina, etc.).</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Ver el feed filtrado</div>
+          <p>El video se muestra en tiempo real con el filtro de corrección aplicado según tu perfil visual.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-title">Requisito de cámara</div>
+      VisionLink requiere un dispositivo con cámara y un navegador compatible con la API
+      <code>getUserMedia</code>. En iOS, usa Safari. En Android, usa Chrome.
+    </div>
+
+    <!-- 6.6 Acerca de -->
+    <h3>5.6 Módulo: Acerca de</h3>
+    <p>Sección informativa que incluye:</p>
+    <ul>
+      <li>Explicación técnica de los tres tipos de daltonismo.</li>
+      <li>Estadísticas de prevalencia en la población general y médica.</li>
+      <li>Impactos clínicos documentados en educación médica.</li>
+      <li>Referencias científicas: Brettel (1997), Machado, Oliveira & Fernandes (2009).</li>
+    </ul>
+  </section>
+
+  <!-- ===========================
+       7. FAQ
+  ============================ -->
+  <section id="faq">
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <h2>Solución de Problemas (FAQ)</h2>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">La cámara no funciona en VisionLink</div>
+      <div class="faq-a">
+        Verifica que hayas aceptado el permiso de cámara en el navegador (ícono de cámara en la barra
+        de direcciones). En iOS usa exclusivamente Safari. Si usas Chrome en Android, asegúrate de
+        que el sitio esté en HTTPS. Recarga la página y acepta el permiso nuevamente.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">El simulador tarda mucho en procesar mi imagen</div>
+      <div class="faq-a">
+        El procesamiento se realiza localmente en tu CPU/GPU. Imágenes muy grandes (más de 4000 px)
+        pueden tardar varios segundos. Reduce el tamaño de la imagen antes de subirla o espera
+        unos momentos — el proceso terminará correctamente.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Cambié el perfil pero la galería no se actualizó</div>
+      <div class="faq-a">
+        El perfil se aplica globalmente. Si ya estabas en la galería, navega a otro módulo
+        y vuelve a la galería para que los filtros se refresquen. Si el problema persiste,
+        recarga la página (F5) — el perfil seleccionado se mantiene en la sesión.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">La aplicación no carga sin internet</div>
+      <div class="faq-a">
+        El modo offline requiere que hayas abierto la app al menos una vez con conexión activa
+        para que el Service Worker almacene los recursos en caché. Después de esa primera carga,
+        funcionará sin internet. Asegúrate de no usar modo incógnito, que deshabilita el caché.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">El botón "Exportar PDF" no descarga nada</div>
+      <div class="faq-a">
+        Verifica que tu navegador no esté bloqueando las descargas automáticas. Revisa
+        la configuración de descargas del navegador y asegúrate de que el sitio tiene permiso
+        para descargar archivos. En Safari, activa "Permitir descargas de pop-ups".
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">¿Mis imágenes se guardan o envían a algún servidor?</div>
+      <div class="faq-a">
+        No. Todo el procesamiento de imágenes ocurre completamente en tu dispositivo usando
+        la API Canvas 2D del navegador. MedVision no tiene servidores backend ni almacena
+        ningún dato del usuario.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">¿Puedo usar MedVision en mi tablet?</div>
+      <div class="faq-a">
+        Sí. La interfaz es completamente responsiva y funciona en tablets con iOS 14+ o
+        Android 9+. Para la mejor experiencia usa la pantalla en modo apaisado (horizontal)
+        al visualizar el Modal de Comparación.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">¿Cómo sé qué tipo de daltonismo tengo?</div>
+      <div class="faq-a">
+        Si no tienes un diagnóstico previo, consulta a un oftalmólogo. También puedes realizar
+        una prueba de Ishihara online como referencia orientativa. MedVision no reemplaza
+        el diagnóstico médico profesional.
+      </div>
+    </div>
+  </section>
+
+  <!-- ===========================
+       8. CONTACTO
+  ============================ -->
+  <section id="contacto">
+    <div class="section-header">
+      <div class="section-number">7</div>
+      <h2>Contacto y Soporte</h2>
+    </div>
+
+    <p>¿Tienes alguna duda, encontraste un error o deseas colaborar con el proyecto?
+    Utiliza cualquiera de los siguientes canales de atención:</p>
+
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="icon">📧</div>
+        <div class="title">Soporte Técnico</div>
+        <div class="detail">soporte@medvision.app</div>
+      </div>
+      <div class="contact-card">
+        <div class="icon">🐛</div>
+        <div class="title">Reportar un Error</div>
+        <div class="detail">GitHub Issues</div>
+      </div>
+      <div class="contact-card">
+        <div class="icon">💡</div>
+        <div class="title">Sugerencias</div>
+        <div class="detail">feedback@medvision.app</div>
+      </div>
+      <div class="contact-card">
+        <div class="icon">🏫</div>
+        <div class="title">Instituciones Educativas</div>
+        <div class="detail">instituciones@medvision.app</div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 32px;">
+      <div class="callout-title">Tiempo de respuesta</div>
+      Nuestro equipo responde en un plazo máximo de <strong>48 horas hábiles</strong>.
+      Para reportes de errores críticos, incluye la versión de tu navegador,
+      sistema operativo y una descripción detallada del problema.
+    </div>
+
+    <h3>Referencias Científicas</h3>
+    <p>MedVision se basa en investigación científica revisada por pares:</p>
+    <ul>
+      <li>Brettel, H. et al. (1997). <em>Computerized simulation of color appearance for dichromats.</em> JOSA A.</li>
+      <li>Machado, G., Oliveira, M. & Fernandes, L. (2009). <em>A physiologically-based model for simulation of color vision deficiency.</em> IEEE Transactions on Visualization and Computer Graphics.</li>
+    </ul>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- FOOTER -->
+  <div class="doc-footer">
+    <p><strong>MedVision</strong> — Anatomía sin barreras de color</p>
+    <p style="margin-top:6px">Manual de Usuario · Versión 1.0 · Mayo 2026 · Todos los derechos reservados</p>
+    <p style="margin-top:4px; font-size:12px">Este documento ha sido generado automáticamente a partir del código fuente de la aplicación.</p>
+  </div>
+
+</div><!-- /doc -->
+
+<script>
+  // Mejora del botón: usar jsPDF si está disponible, sino print nativo
+  document.getElementById('download-btn').addEventListener('click', function() {
+    window.print();
+  });
+</script>
+
+</body>
+</html>
